@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sudoku da Criançada 🌟</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #FF6B9D;
+    --yellow: #FFD93D;
+    --blue: #4ECDC4;
+    --purple: #A855F7;
+    --green: #6BCB77;
+    --orange: #FF9A3C;
+    --bg: #FFF8F0;
+    --white: #ffffff;
+    --dark: #2D2D2D;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Floating stars background */
+  body::before {
+    content: '⭐🌈✨🎈🦋🌸⭐✨🎀🌟';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    font-size: 1.5rem;
+    opacity: 0.08;
+    word-break: break-all;
+    line-height: 3rem;
+    letter-spacing: 1.5rem;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* Header */
+  header {
+    text-align: center;
+    padding: 24px 0 16px;
+  }
+
+  header h1 {
+    font-family: 'Fredoka One', cursive;
+    font-size: clamp(2rem, 6vw, 3.5rem);
+    background: linear-gradient(135deg, var(--pink), var(--purple), var(--blue));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.1;
+  }
+
+  header p {
+    font-size: 1.1rem;
+    color: #888;
+    font-weight: 600;
+    margin-top: 6px;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin: 24px 0 20px;
+  }
+
+  .tab {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #E0E0E0;
+    color: #888;
+    box-shadow: 0 3px 0 #bbb;
+  }
+
+  .tab.active {
+    background: var(--purple);
+    color: white;
+    box-shadow: 0 3px 0 #7c3aed;
+    transform: translateY(-2px);
+  }
+
+  .tab:hover:not(.active) {
+    background: #d0d0d0;
+    transform: translateY(-1px);
+  }
+
+  /* Sections */
+  .section { display: none; animation: fadeIn 0.3s ease; }
+  .section.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cards */
+  .card {
+    background: white;
+    border-radius: 24px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border: 2px solid transparent;
+  }
+
+  .card-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card p {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: #444;
+    font-weight: 600;
+  }
+
+  .card ul {
+    margin: 10px 0 0 8px;
+    padding-left: 12px;
+  }
+
+  .card ul li {
+    font-size: 1.05rem;
+    line-height: 1.8;
+    color: #444;
+    font-weight: 600;
+  }
+
+  /* Step cards */
+  .steps { display: flex; flex-direction: column; gap: 16px; }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    background: white;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.05);
+  }
+
+  .step-num {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: white;
+  }
+
+  .step-content h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+  }
+
+  .step-content p {
+    font-size: 1rem;
+    color: #555;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  /* Mini demo grid for explanation */
+  .demo-area {
+    background: linear-gradient(135deg, #f0f7ff, #fff0f8);
+    border-radius: 20px;
+    padding: 20px;
+    margin: 16px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .demo-label {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    color: #777;
+    text-align: center;
+  }
+
+  /* 4x4 grid display */
+  .mini-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    border: 3px solid var(--purple);
+    border-radius: 12px;
+    overflow: hidden;
+    width: fit-content;
+  }
+
+  .mini-cell {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.4rem;
+    background: white;
+    border: 1px solid #e0e0e0;
+    transition: all 0.2s;
+  }
+
+  .mini-cell.thick-right { border-right: 3px solid var(--purple); }
+  .mini-cell.thick-bottom { border-bottom: 3px solid var(--purple); }
+
+  .mini-cell.c1 { color: var(--pink); }
+  .mini-cell.c2 { color: var(--blue); }
+  .mini-cell.c3 { color: var(--green); }
+  .mini-cell.c4 { color: var(--orange); }
+
+  .mini-cell.highlight { background: #fff3cd; }
+  .mini-cell.wrong { background: #ffe0e0; }
+
+  /* Row/col highlights */
+  .mini-cell.row-hl { background: #e8f4fd; }
+  .mini-cell.box-hl { background: #f3e8ff; }
+
+  /* GAME SECTION */
+  .game-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .game-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.5rem;
+    color: var(--purple);
+  }
+
+  .level-btns {
+    display: flex;
+    gap: 8px;
+  }
+
+  .level-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.9rem;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #eee;
+    color: #888;
+    box-shadow: 0 2px 0 #ccc;
+  }
+
+  .level-btn.active {
+    color: white;
+    box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+    transform: translateY(-2px);
+  }
+
+  .level-btn[data-level="1"].active { background: var(--green); box-shadow: 0 2px 0 #3a9a46; }
+  .level-btn[data-level="2"].active { background: var(--yellow); color: #333; box-shadow: 0 2px 0 #c9a000; }
+  .level-btn[data-level="3"].active { background: var(--orange); box-shadow: 0 2px 0 #c97200; }
+
+  /* Game grid 4x4 */
+  .game-area {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .game-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 4px solid var(--purple);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(168,85,247,0.2);
+    width: fit-content;
+  }
+
+  .game-cell {
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8rem;
+    border: 1.5px solid #d0d0d0;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    user-select: none;
+    background: white;
+  }
+
+  @media (max-width: 400px) {
+    .game-cell { width: 56px; height: 56px; font-size: 1.4rem; }
+    .mini-cell { width: 40px; height: 40px; font-size: 1.2rem; }
+  }
+
+  .game-cell.thick-right { border-right: 3.5px solid var(--purple); }
+  .game-cell.thick-bottom { border-bottom: 3.5px solid var(--purple); }
+
+  .game-cell.given {
+    background: linear-gradient(135deg, #f8f0ff, #f0f8ff);
+    cursor: default;
+    color: var(--purple);
+  }
+
+  .game-cell.selected {
+    background: #fff3cd !important;
+    z-index: 2;
+    box-shadow: inset 0 0 0 3px var(--yellow);
+  }
+
+  .game-cell.related {
+    background: #f0f7ff !important;
+  }
+
+  .game-cell.correct {
+    color: var(--green);
+    background: #f0fff4 !important;
+  }
+
+  .game-cell.wrong-cell {
+    color: var(--pink) !important;
+    background: #fff0f3 !important;
+    animation: shake 0.3s;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  /* Number pad */
+  .numpad {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .num-btn {
+    width: 60px;
+    height: 60px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.6rem;
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.15);
+    color: white;
+  }
+
+  .num-btn:nth-child(1) { background: var(--pink); box-shadow: 0 4px 0 #c94077; }
+  .num-btn:nth-child(2) { background: var(--blue); box-shadow: 0 4px 0 #2a9a93; }
+  .num-btn:nth-child(3) { background: var(--green); box-shadow: 0 4px 0 #3a9a46; }
+  .num-btn:nth-child(4) { background: var(--orange); box-shadow: 0 4px 0 #c97200; }
+  .num-btn:nth-child(5) { background: #bbb; box-shadow: 0 4px 0 #888; font-size: 1.2rem; }
+
+  .num-btn:hover { transform: translateY(-2px); }
+  .num-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.15); }
+
+  /* Status bar */
+  .status-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .status-chip {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 8px 16px;
+    border-radius: 50px;
+    background: #f0f0f0;
+    color: #666;
+  }
+
+  .errors-chip { background: #fff0f3; color: var(--pink); }
+  .wins-chip { background: #f0fff4; color: var(--green); }
+
+  /* Win overlay */
+  .win-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .win-overlay.show { display: flex; }
+
+  .win-box {
+    background: white;
+    border-radius: 32px;
+    padding: 40px 32px;
+    text-align: center;
+    max-width: 340px;
+    margin: 16px;
+    animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+
+  @keyframes popIn {
+    from { transform: scale(0.5); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .win-emoji { font-size: 4rem; margin-bottom: 12px; }
+
+  .win-box h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2rem;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .win-box p {
+    font-size: 1.1rem;
+    color: #666;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+
+  .next-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2rem;
+    padding: 14px 32px;
+    border: none;
+    border-radius: 50px;
+    background: linear-gradient(135deg, var(--pink), var(--purple));
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 4px 0 #7c3aed;
+    transition: all 0.15s;
+  }
+
+  .next-btn:hover { transform: translateY(-2px); }
+  .next-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #7c3aed; }
+
+  /* Tip box */
+  .tip-box {
+    background: linear-gradient(135deg, #fff9e6, #fff0fa);
+    border: 2px solid var(--yellow);
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    margin-top: 4px;
+  }
+
+  .tip-icon { font-size: 1.5rem; flex-shrink: 0; }
+  .tip-box p { font-size: 0.95rem; font-weight: 700; color: #555; line-height: 1.6; }
+
+  /* Confetti canvas */
+  #confetti-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 200;
+    width: 100vw;
+    height: 100vh;
+  }
+
+  /* Colors for explanation */
+  .color-row { color: var(--pink); font-weight: 800; }
+  .color-col { color: var(--blue); font-weight: 800; }
+  .color-box { color: var(--purple); font-weight: 800; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 12px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    margin: 0 2px;
+  }
+  .badge-row { background: #ffe0ec; color: var(--pink); }
+  .badge-col { background: #e0f7f6; color: var(--blue); }
+  .badge-box { background: #f3e8ff; color: var(--purple); }
+
+  /* Progress stars */
+  .progress-stars {
+    display: flex;
+    gap: 4px;
+    justify-content: center;
+    margin: 8px 0;
+  }
+
+  .star { font-size: 1.6rem; filter: grayscale(1) opacity(0.3); transition: all 0.3s; }
+  .star.earned { filter: none; animation: starPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+
+  @keyframes starPop {
+    from { transform: scale(0); }
+    to { transform: scale(1); }
+  }
+
+  .new-puzzle-btn {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1rem;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 50px;
+    background: white;
+    color: var(--purple);
+    cursor: pointer;
+    box-shadow: 0 3px 0 #d0d0d0, 0 0 0 2px var(--purple);
+    transition: all 0.15s;
+  }
+
+  .new-puzzle-btn:hover { background: #f8f0ff; }
+</style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app">
+  <header>
+    <h1>🌟 Sudoku da Criançada 🌟</h1>
+    <p>Aprendendo a jogar do jeitinho mais divertido!</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showTab('aprender')">📚 Aprender</button>
+    <button class="tab" onclick="showTab('regras')">📋 As Regras</button>
+    <button class="tab" onclick="showTab('jogar')">🎮 Jogar!</button>
+  </div>
+
+  <!-- ===== APRENDER ===== -->
+  <div id="tab-aprender" class="section active">
+
+    <div class="card" style="border-color: var(--pink);">
+      <div class="card-title" style="color: var(--pink);">🤔 O que é Sudoku?</div>
+      <p>Sudoku é um jogo de lógica onde você preenche uma grade com números — sem repetir nenhum! Pensa assim: é como um quebra-cabeça de números. Você usa a sua cabeça para descobrir qual número falta em cada quadradinho. 🧠✨</p>
+    </div>
+
+    <div class="card" style="border-color: var(--blue);">
+      <div class="card-title" style="color: var(--blue);">🗺️ Vamos conhecer o tabuleiro!</div>
+      <p>Para crianças, usamos uma grade menor: <strong>4×4</strong> (4 colunas e 4 linhas). É mais fácil e já dá pra aprender tudo!</p>
+
+      <div class="demo-area">
+        <div class="demo-label">👇 Esse é o tabuleiro 4×4!</div>
+        <div class="mini-grid" id="demo-grid">
+          <!-- filled by JS -->
+        </div>
+        <div class="demo-label" id="demo-desc">Toque nas partes para aprender!</div>
+      </div>
+
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:8px;">
+        <button class="tab" style="font-size:0.85rem; padding:8px 14px;" onclick="highlightDemo('rows')">🟥 Linhas</button>
+        <button class="tab" style="font-size:0.85rem; padding:8px 14px;" onclick="highlightDemo('cols')">🟦 Colunas</button>
+        <button class="tab" style="font-size:0.85rem; padding:8px 14px;" onclick="highlightDemo('boxes')">🟪 Caixinhas</button>
+        <button class="tab" style="font-size:0.85rem; padding:8px 14px;" onclick="highlightDemo('clear')">✨ Limpar</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-color: var(--yellow);">
+      <div class="card-title" style="color: #d4a000;">💡 Uma dica de ouro!</div>
+      <p>Sempre que precisar descobrir um número, pergunte:</p>
+      <ul>
+        <li>🟥 Que números já tem na minha <span class="color-row">linha</span>?</li>
+        <li>🟦 Que números já tem na minha <span class="color-col">coluna</span>?</li>
+        <li>🟪 Que números já tem na minha <span class="color-box">caixinha</span>?</li>
+      </ul>
+      <br>
+      <p>O número que <strong>não aparece</strong> em nenhum dos três é a resposta! 🎉</p>
+    </div>
+
+  </div>
+
+  <!-- ===== REGRAS ===== -->
+  <div id="tab-regras" class="section">
+
+    <div class="card">
+      <div class="card-title" style="color: var(--purple);">📜 As 3 Regras do Sudoku</div>
+      <p>No Sudoku 4×4, só usamos os números <strong>1, 2, 3 e 4</strong>. E tem 3 regrinhas simples:</p>
+    </div>
+
+    <div class="steps">
+      <div class="step">
+        <div class="step-num" style="background: var(--pink);">1</div>
+        <div class="step-content">
+          <h3 style="color: var(--pink);">Cada linha tem 1, 2, 3 e 4</h3>
+          <p>Em cada <span class="badge badge-row">linha horizontal →</span> você deve colocar cada número uma única vez. Se já tem o 2, não pode colocar outro 2!</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" style="background: var(--blue);">2</div>
+        <div class="step-content">
+          <h3 style="color: var(--blue);">Cada coluna tem 1, 2, 3 e 4</h3>
+          <p>Em cada <span class="badge badge-col">coluna vertical ↓</span> você também deve colocar cada número uma só vez. Sem repetir!</p>
+        </div>
+      </div>
+
+      <div class="step">
+        <div class="step-num" style="background: var(--purple);">3</div>
+        <div class="step-content">
+          <h3 style="color: var(--purple);">Cada caixinha tem 1, 2, 3 e 4</h3>
+          <p>O tabuleiro tem 4 <span class="badge badge-box">caixinhas 2×2</span>. Cada uma também precisa ter os 4 números, sem repetir!</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tip-box" style="margin-top:16px;">
+      <div class="tip-icon">💡</div>
+      <p><strong>Como explicar para sua filha:</strong> "Cada linha, cada coluna e cada caixinha precisa ter os números 1, 2, 3 e 4 — como uma lista completa de convidados, onde ninguém pode aparecer duas vezes!"</p>
+    </div>
+
+    <div class="card" style="border-color: var(--green); margin-top: 16px;">
+      <div class="card-title" style="color: var(--green);">🧩 Exemplo passo a passo</div>
+
+      <div class="demo-area">
+        <div class="demo-label" id="step-label">Passo 1 — Veja o puzzle incompleto</div>
+        <div class="mini-grid" id="step-grid"></div>
+        <div style="display:flex; gap:8px; margin-top:8px;">
+          <button class="tab" style="font-size:0.85rem; padding:8px 16px;" onclick="prevStep()">⬅️ Anterior</button>
+          <button class="tab active" style="font-size:0.85rem; padding:8px 16px;" onclick="nextStep()">Próximo ➡️</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== JOGAR ===== -->
+  <div id="tab-jogar" class="section">
+
+    <div class="game-header">
+      <div class="game-title">🎮 Vamos jogar!</div>
+      <div class="level-btns">
+        <button class="level-btn active" data-level="1" onclick="setLevel(1)">🟢 Fácil</button>
+        <button class="level-btn" data-level="2" onclick="setLevel(2)">🟡 Médio</button>
+        <button class="level-btn" data-level="3" onclick="setLevel(3)">🟠 Difícil</button>
+      </div>
+    </div>
+
+    <div class="card" style="border-color: var(--purple);">
+      <div class="game-area">
+
+        <div class="progress-stars" id="stars-bar">
+          <span class="star" id="s1">⭐</span>
+          <span class="star" id="s2">⭐</span>
+          <span class="star" id="s3">⭐</span>
+        </div>
+
+        <div class="status-bar">
+          <span class="status-chip errors-chip" id="errors-chip">❌ Erros: 0</span>
+          <span class="status-chip wins-chip" id="wins-chip">🏆 Vitórias: 0</span>
+          <button class="new-puzzle-btn" onclick="newPuzzle()">🔄 Novo Puzzle</button>
+        </div>
+
+        <div class="game-grid" id="game-grid"></div>
+
+        <div class="numpad">
+          <button class="num-btn" onclick="inputNum(1)">1</button>
+          <button class="num-btn" onclick="inputNum(2)">2</button>
+          <button class="num-btn" onclick="inputNum(3)">3</button>
+          <button class="num-btn" onclick="inputNum(4)">4</button>
+          <button class="num-btn" onclick="inputNum(0)">🗑️</button>
+        </div>
+
+        <div class="tip-box" style="width:100%; max-width:380px;">
+          <div class="tip-icon">💡</div>
+          <p id="game-hint">Toque em um quadradinho vazio e depois escolha o número!</p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- WIN OVERLAY -->
+<div class="win-overlay" id="win-overlay">
+  <div class="win-box">
+    <div class="win-emoji" id="win-emoji">🎉</div>
+    <h2 id="win-title">Você ganhou!</h2>
+    <p id="win-msg">Incrível! Você resolveu o puzzle!</p>
+    <button class="next-btn" onclick="closeWin()">Jogar de novo! 🎮</button>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DEMO GRID (Aprender)
+// ============================================================
+const demoValues = [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1];
+const demoGrid = document.getElementById('demo-grid');
+
+function buildDemoGrid() {
+  demoGrid.innerHTML = '';
+  demoValues.forEach((v, i) => {
+    const cell = document.createElement('div');
+    cell.className = `mini-cell c${v}`;
+    if ((i % 4) === 1) cell.classList.add('thick-right');
+    if (Math.floor(i / 4) === 1) cell.classList.add('thick-bottom');
+    cell.textContent = v;
+    cell.id = `dc${i}`;
+    demoGrid.appendChild(cell);
+  });
+}
+
+function highlightDemo(type) {
+  buildDemoGrid();
+  const desc = document.getElementById('demo-desc');
+  if (type === 'clear') { desc.textContent = 'Toque nas partes para aprender!'; return; }
+  if (type === 'rows') {
+    desc.innerHTML = '🟥 Uma <strong>linha</strong> vai da esquerda pra direita → tem 4 células!';
+    [0,1,2,3].forEach(i => document.getElementById(`dc${i}`).classList.add('row-hl'));
+    [4,5,6,7].forEach(i => document.getElementById(`dc${i}`).style.opacity = '0.35');
+    [8,9,10,11].forEach(i => document.getElementById(`dc${i}`).style.opacity = '0.35');
+    [12,13,14,15].forEach(i => document.getElementById(`dc${i}`).style.opacity = '0.35');
+  }
+  if (type === 'cols') {
+    desc.innerHTML = '🟦 Uma <strong>coluna</strong> vai de cima pra baixo ↓ tem 4 células!';
+    [0,4,8,12].forEach(i => document.getElementById(`dc${i}`).classList.add('row-hl'));
+    [1,5,9,13].forEach(i => document.getElementById(`dc${i}`).style.opacity = '0.35');
+    [2,6,10,14].forEach(i => document.getElementById(`dc${i}`).style.opacity = '0.35');
+    [3,7,11,15].forEach(i => document.getElementById(`dc${i}`).style.opacity = '0.35');
+  }
+  if (type === 'boxes') {
+    desc.innerHTML = '🟪 Uma <strong>caixinha</strong> é um quadrado 2×2 no canto! Tem 4 caixinhas no total.';
+    [0,1,4,5].forEach(i => document.getElementById(`dc${i}`).classList.add('box-hl'));
+    [2,3,6,7].forEach(i => document.getElementById(`dc${i}`).style.opacity = '0.35');
+    [8,9,12,13].forEach(i => document.getElementById(`dc${i}`).style.opacity = '0.35');
+    [10,11,14,15].forEach(i => document.getElementById(`dc${i}`).style.opacity = '0.35');
+  }
+}
+
+buildDemoGrid();
+
+// ============================================================
+// STEP-BY-STEP EXAMPLE
+// ============================================================
+const stepPuzzle = [0,2,0,4, 3,0,1,0, 0,1,0,3, 4,0,2,0];
+const stepSolution = [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1];
+const stepHints = [
+  { cells: [], label: "Passo 1 — Veja o puzzle incompleto. Os ? são os espaços vazios que precisamos preencher!" },
+  { cells: [0], label: "Passo 2 — Vamos descobrir o primeiro ?. Na linha 1 já temos 2, 4. Na coluna 1 temos 3, 4. Então deve ser o 1! 🎉" },
+  { cells: [0,2], label: "Passo 3 — Próximo ?. Na linha 1 já temos 1, 2, 4. Só falta o 3! Fácil, né? 😄" },
+  { cells: [0,2,5], label: "Passo 4 — Na linha 2 temos 3, 1. Na caixinha temos 1, 2. Falta o 4! ✨" },
+  { cells: [0,2,5,7], label: "Passo 5 — Linha 2 completa: 3, 4, 1, 2. Na coluna 4 temos 4, 3. Falta o 2!" },
+  { cells: [0,2,5,7,8], label: "Passo 6 — Continuando! Na linha 3 temos 1, 3. Na coluna 1 temos 1, 3, 4. Falta o 2!" },
+  { cells: [0,2,5,7,8,10], label: "Passo 7 — Linha 3, terceiro ?. Já temos 2, 1, 3. Falta o 4!" },
+  { cells: [0,2,5,7,8,10,13], label: "Passo 8 — Linha 4, segundo ?. Já temos 4, 2. Coluna 2 tem 2, 1, 4. Falta o 3!" },
+  { cells: [0,2,5,7,8,10,13,15], label: "🎊 Puzzle resolvido! Você aprendeu a lógica do Sudoku! Incrível! 🌟" },
+];
+
+let currentStep = 0;
+
+function buildStepGrid() {
+  const grid = document.getElementById('step-grid');
+  grid.innerHTML = '';
+  const filledCells = stepHints[currentStep].cells;
+  document.getElementById('step-label').textContent = stepHints[currentStep].label;
+
+  stepPuzzle.forEach((v, i) => {
+    const cell = document.createElement('div');
+    const emptyCells = stepPuzzle.map((x,j) => x === 0 ? j : -1).filter(x => x !== -1);
+    const isEmpty = emptyCells.includes(i);
+    const isFilled = filledCells.includes(i);
+
+    if ((i % 4) === 1) cell.classList.add('thick-right');
+    if (Math.floor(i / 4) === 1) cell.classList.add('thick-bottom');
+
+    if (!isEmpty) {
+      cell.className = `mini-cell c${v}` + ((i%4===1)?` thick-right`:'') + (Math.floor(i/4)===1?` thick-bottom`:'');
+      cell.textContent = v;
+    } else if (isFilled) {
+      const sol = stepSolution[i];
+      cell.className = `mini-cell c${sol} highlight` + ((i%4===1)?` thick-right`:'') + (Math.floor(i/4)===1?` thick-bottom`:'');
+      cell.textContent = sol;
+    } else {
+      cell.className = `mini-cell` + ((i%4===1)?` thick-right`:'') + (Math.floor(i/4)===1?` thick-bottom`:'');
+      cell.textContent = '?';
+      cell.style.color = '#bbb';
+      cell.style.fontSize = '1rem';
+    }
+
+    grid.appendChild(cell);
+  });
+}
+
+function nextStep() { if (currentStep < stepHints.length - 1) { currentStep++; buildStepGrid(); } }
+function prevStep() { if (currentStep > 0) { currentStep--; buildStepGrid(); } }
+
+buildStepGrid();
+
+// ============================================================
+// GAME
+// ============================================================
+let currentLevel = 1;
+let selectedCell = null;
+let gameBoard = [];
+let solution = [];
+let errors = 0;
+let wins = 0;
+let starsEarned = 0;
+
+// All puzzles below are mathematically verified:
+// - Each solution has 1-4 in every row, column, and 2x2 box (no repeats)
+// - Every given (non-zero) cell in the puzzle matches the solution
+const puzzles = {
+  1: [ // Fácil — 6 células vazias
+    {
+      puzzle:   [1,0,3,0, 3,4,0,2, 0,1,4,0, 4,3,0,1],
+      solution: [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1]
+    },
+    {
+      puzzle:   [0,2,0,4, 3,0,1,2, 4,0,2,1, 0,1,4,0],
+      solution: [1,2,3,4, 3,4,1,2, 4,3,2,1, 2,1,4,3]
+    },
+    {
+      puzzle:   [2,0,4,3, 0,3,2,0, 1,2,0,4, 3,0,0,2],
+      solution: [2,1,4,3, 4,3,2,1, 1,2,3,4, 3,4,1,2]
+    }
+  ],
+  2: [ // Médio — 8 células vazias
+    {
+      puzzle:   [0,2,0,4, 3,0,1,0, 0,1,0,3, 4,0,2,0],
+      solution: [1,2,3,4, 3,4,1,2, 2,1,4,3, 4,3,2,1]
+    },
+    {
+      puzzle:   [1,0,3,0, 0,4,0,2, 4,0,2,0, 0,1,0,3],
+      solution: [1,2,3,4, 3,4,1,2, 4,3,2,1, 2,1,4,3]
+    },
+    {
+      puzzle:   [0,1,4,0, 4,0,0,1, 1,0,0,4, 3,0,0,2],
+      solution: [2,1,4,3, 4,3,2,1, 1,2,3,4, 3,4,1,2]
+    }
+  ],
+  3: [ // Difícil — 10 células vazias
+    {
+      puzzle:   [0,0,2,1, 0,0,0,3, 3,0,0,0, 1,2,0,0],
+      solution: [4,3,2,1, 2,1,4,3, 3,4,1,2, 1,2,3,4]
+    },
+    {
+      puzzle:   [0,3,0,0, 4,0,0,3, 0,0,3,1, 0,0,4,0],
+      solution: [1,3,2,4, 4,2,1,3, 2,4,3,1, 3,1,4,2]
+    },
+    {
+      puzzle:   [2,0,0,3, 0,1,2,0, 0,0,4,0, 0,0,0,1],
+      solution: [2,4,1,3, 3,1,2,4, 1,3,4,2, 4,2,3,1]
+    }
+  ]
+};
+
+let puzzleIndex = { 1: 0, 2: 0, 3: 0 };
+let currentPuzzleGivens = [];
+
+function setLevel(lv) {
+  currentLevel = lv;
+  document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`[data-level="${lv}"]`).classList.add('active');
+  newPuzzle();
+}
+
+function newPuzzle() {
+  const set = puzzles[currentLevel];
+  const idx = puzzleIndex[currentLevel] % set.length;
+  puzzleIndex[currentLevel]++;
+
+  const chosen = set[idx];
+  currentPuzzleGivens = [...chosen.puzzle];
+  gameBoard = [...chosen.puzzle];
+  solution = [...chosen.solution];
+  selectedCell = null;
+  errors = 0;
+  document.getElementById('errors-chip').textContent = `❌ Erros: 0`;
+  starsEarned = 0;
+  updateStars();
+  renderGame();
+  setHint('Toque em um quadradinho vazio e depois escolha o número! 😊');
+}
+
+function renderGame() {
+  const grid = document.getElementById('game-grid');
+  grid.innerHTML = '';
+  gameBoard.forEach((v, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'game-cell';
+    if ((i % 4) === 1) cell.classList.add('thick-right');
+    if (Math.floor(i / 4) === 1) cell.classList.add('thick-bottom');
+
+    if (solution[i] !== 0 && gameBoard[i] !== 0) {
+      const isGiven = currentPuzzleGivens[i] !== 0;
+      if (isGiven) {
+        cell.classList.add('given');
+        cell.textContent = v;
+      } else {
+        cell.classList.add('correct');
+        cell.textContent = v;
+      }
+    } else {
+      cell.textContent = '';
+    }
+
+    cell.addEventListener('click', () => selectCell(i));
+    cell.id = `gc${i}`;
+    grid.appendChild(cell);
+  });
+}
+
+function selectCell(i) {
+  const isGiven = currentPuzzleGivens[i] !== 0;
+  if (isGiven || gameBoard[i] !== 0) {
+    // Allow re-selection for user-filled cells
+    if (gameBoard[i] !== 0 && !isGiven) {
+      selectedCell = i;
+      highlightRelated(i);
+      return;
+    }
+    return;
+  }
+  selectedCell = i;
+  highlightRelated(i);
+  setHint('Agora escolha o número 1, 2, 3 ou 4! 👇');
+}
+
+function highlightRelated(idx) {
+  document.querySelectorAll('.game-cell').forEach(c => {
+    c.classList.remove('selected', 'related');
+  });
+  document.getElementById(`gc${idx}`).classList.add('selected');
+
+  const row = Math.floor(idx / 4);
+  const col = idx % 4;
+  const boxR = Math.floor(row / 2) * 2;
+  const boxC = Math.floor(col / 2) * 2;
+
+  for (let c = 0; c < 4; c++) document.getElementById(`gc${row*4+c}`)?.classList.add('related');
+  for (let r = 0; r < 4; r++) document.getElementById(`gc${r*4+col}`)?.classList.add('related');
+  for (let r = boxR; r < boxR+2; r++) for (let c2 = boxC; c2 < boxC+2; c2++) document.getElementById(`gc${r*4+c2}`)?.classList.add('related');
+  document.getElementById(`gc${idx}`).classList.remove('related');
+  document.getElementById(`gc${idx}`).classList.add('selected');
+}
+
+function inputNum(n) {
+  if (selectedCell === null) { setHint('Primeiro toque em um quadradinho vazio! 👆'); return; }
+  const isGiven = currentPuzzleGivens[selectedCell] !== 0;
+  if (isGiven) return;
+
+  if (n === 0) {
+    gameBoard[selectedCell] = 0;
+    const cell = document.getElementById(`gc${selectedCell}`);
+    cell.textContent = '';
+    cell.classList.remove('correct', 'wrong-cell');
+    return;
+  }
+
+  const cell = document.getElementById(`gc${selectedCell}`);
+
+  if (n === solution[selectedCell]) {
+    gameBoard[selectedCell] = n;
+    cell.textContent = n;
+    cell.classList.add('correct');
+    cell.classList.remove('wrong-cell');
+    setHint('Correto! Ótimo! Continue assim! 🌟');
+    selectedCell = null;
+    checkWin();
+  } else {
+    // Increment errors and keep the wrong number visible
+    errors++;
+    document.getElementById('errors-chip').textContent = `❌ Erros: ${errors}`;
+
+    // Show wrong number in red, keep it visible (don't erase)
+    gameBoard[selectedCell] = -n; // use negative to mark as wrong
+    cell.textContent = n;
+    cell.classList.add('wrong-cell');
+
+    // Shake animation re-trigger
+    cell.classList.remove('wrong-cell');
+    void cell.offsetWidth; // force reflow
+    cell.classList.add('wrong-cell');
+
+    const hints = ['Ops! Esse não é o número certo! 🤔', 'Errou! Pense na linha e na coluna! 💭', 'Tente outro número! Verifique a caixinha! 🔍'];
+    setHint(hints[(errors - 1) % hints.length]);
+
+    // After 1.5s clear so player can try again
+    setTimeout(() => {
+      if (gameBoard[selectedCell] === -n) {
+        gameBoard[selectedCell] = 0;
+        cell.textContent = '';
+        cell.classList.remove('wrong-cell');
+      }
+    }, 1500);
+  }
+}
+
+function checkWin() {
+  const filled = gameBoard.every((v, i) => v === solution[i]);
+  if (filled) {
+    wins++;
+    document.getElementById('wins-chip').textContent = `🏆 Vitórias: ${wins}`;
+    starsEarned = errors === 0 ? 3 : errors <= 2 ? 2 : 1;
+    updateStars();
+
+    const emojis = ['🎉', '🌟', '🎊', '🦄', '🎈'];
+    const messages = [
+      'Você é incrível! Nenhum erro!',
+      'Muito bem! Você conseguiu!',
+      'Parabéns! Continue praticando!'
+    ];
+
+    document.getElementById('win-emoji').textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    document.getElementById('win-title').textContent = starsEarned === 3 ? 'Perfeito! ⭐⭐⭐' : 'Você ganhou! 🎉';
+    document.getElementById('win-msg').textContent = messages[Math.min(errors > 2 ? 2 : errors > 0 ? 1 : 0, 2)];
+    document.getElementById('win-overlay').classList.add('show');
+    launchConfetti();
+  }
+}
+
+function updateStars() {
+  for (let i = 1; i <= 3; i++) {
+    const s = document.getElementById(`s${i}`);
+    if (i <= starsEarned) s.classList.add('earned');
+    else s.classList.remove('earned');
+  }
+}
+
+function closeWin() {
+  document.getElementById('win-overlay').classList.remove('show');
+  newPuzzle();
+}
+
+function setHint(msg) {
+  document.getElementById('game-hint').textContent = msg;
+}
+
+// ============================================================
+// CONFETTI
+// ============================================================
+function launchConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const colors = ['#FF6B9D','#FFD93D','#4ECDC4','#A855F7','#6BCB77','#FF9A3C'];
+  const pieces = Array.from({length: 120}, () => ({
+    x: Math.random() * canvas.width,
+    y: -20,
+    r: Math.random() * 8 + 4,
+    color: colors[Math.floor(Math.random()*colors.length)],
+    speed: Math.random() * 4 + 2,
+    angle: Math.random() * 360,
+    spin: (Math.random() - 0.5) * 8,
+    drift: (Math.random() - 0.5) * 3
+  }));
+
+  let frame = 0;
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.angle * Math.PI / 180);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(-p.r/2, -p.r/2, p.r, p.r);
+      ctx.restore();
+      p.y += p.speed;
+      p.x += p.drift;
+      p.angle += p.spin;
+    });
+    frame++;
+    if (frame < 120) requestAnimationFrame(draw);
+    else ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  draw();
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function showTab(name) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(`tab-${name}`).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// Init
+newPuzzle();
+</script>
+</body>
+</html>
