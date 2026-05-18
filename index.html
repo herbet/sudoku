@@ -569,10 +569,10 @@
     <p>Aprendendo a jogar do jeitinho mais divertido!</p>
   </header>
 
-  <div class="tabs">
-    <button class="tab active" onclick="showTab('aprender')">📚 Aprender</button>
-    <button class="tab" onclick="showTab('regras')">📋 As Regras</button>
-    <button class="tab" onclick="showTab('jogar')">🎮 Jogar!</button>
+  <div class="tabs" id="main-tabs">
+    <button class="tab active" onclick="showTab('aprender', this)">📚 Aprender</button>
+    <button class="tab" onclick="showTab('regras', this)">📋 As Regras</button>
+    <button class="tab" onclick="showTab('jogar', this)">🎮 Jogar!</button>
   </div>
 
   <!-- ===== APRENDER ===== -->
@@ -997,10 +997,11 @@ function inputNum(n) {
     return;
   }
 
-  const cell = document.getElementById(`gc${selectedCell}`);
+  const targetIndex = selectedCell;
+  const cell = document.getElementById(`gc${targetIndex}`);
 
-  if (n === solution[selectedCell]) {
-    gameBoard[selectedCell] = n;
+  if (n === solution[targetIndex]) {
+    gameBoard[targetIndex] = n;
     cell.textContent = n;
     cell.classList.add('correct');
     cell.classList.remove('wrong-cell');
@@ -1013,7 +1014,7 @@ function inputNum(n) {
     document.getElementById('errors-chip').textContent = `❌ Erros: ${errors}`;
 
     // Show wrong number in red, keep it visible (don't erase)
-    gameBoard[selectedCell] = -n; // use negative to mark as wrong
+    gameBoard[targetIndex] = -n; // use negative to mark as wrong
     cell.textContent = n;
     cell.classList.add('wrong-cell');
 
@@ -1027,8 +1028,8 @@ function inputNum(n) {
 
     // After 1.5s clear so player can try again
     setTimeout(() => {
-      if (gameBoard[selectedCell] === -n) {
-        gameBoard[selectedCell] = 0;
+      if (gameBoard[targetIndex] === -n) {
+        gameBoard[targetIndex] = 0;
         cell.textContent = '';
         cell.classList.remove('wrong-cell');
       }
@@ -1121,11 +1122,11 @@ function launchConfetti() {
 // ============================================================
 // TABS
 // ============================================================
-function showTab(name) {
+function showTab(name, tabButton) {
   document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#main-tabs .tab').forEach(t => t.classList.remove('active'));
   document.getElementById(`tab-${name}`).classList.add('active');
-  event.target.classList.add('active');
+  if (tabButton) tabButton.classList.add('active');
 }
 
 // Init
